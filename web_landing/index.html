@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PocketShift — Global B2B Shift & Student UPI Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+    body { background: #060913; color: #F8FAFC; min-height: 100vh; overflow-x: hidden; }
+    #aiNeuralCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: 0.65; }
+    .orb { position: fixed; border-radius: 50%; filter: blur(120px); pointer-events: none; z-index: 0; }
+    .o1 { width: 450px; height: 450px; background: rgba(6, 182, 212, 0.22); top: -120px; left: -100px; }
+    .o2 { width: 420px; height: 420px; background: rgba(139, 92, 246, 0.22); top: 20%; right: -100px; }
+    .o3 { width: 380px; height: 380px; background: rgba(16, 185, 129, 0.16); bottom: -100px; left: 25%; }
+    nav, main, footer { position: relative; z-index: 10; }
+    nav {
+      display: flex; justify-content: space-between; align-items: center; padding: 16px 32px;
+      background: rgba(6, 9, 19, 0.85); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(148,163,184,0.16);
+      position: sticky; top: 0; z-index: 50;
+    }
+    .logo { display: flex; align-items: center; gap: 11px; font-family: 'Space Grotesk', sans-serif; font-size: 1.32rem; font-weight: 700; }
+    .mark {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #06B6D4, #4F46E5, #8B5CF6);
+      display: inline-flex; align-items: center; justify-content: center; color: #fff; font-weight: 800;
+    }
+    .logo span { color: #F59E0B; }
+    .btn {
+      padding: 10px 18px; border-radius: 11px; font-weight: 700; text-decoration: none;
+      font-size: 0.88rem; display: inline-flex; align-items: center; gap: 8px; transition: 0.16s;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-mnc { background: linear-gradient(135deg, #06B6D4 0%, #4F46E5 55%, #8B5CF6 100%); color: #fff; }
+    .btn-emerald { background: linear-gradient(135deg, #10B981, #059669); color: #fff; }
+
+    .hero-wrap {
+      max-width: 1100px; margin: 0 auto; padding: 64px 24px 42px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 36px; align-items: center;
+    }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+      background: rgba(6, 182, 212, 0.14); border: 1px solid rgba(6, 182, 212, 0.35);
+      color: #67E8F9; font-size: 0.76rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 16px;
+    }
+    h1 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(2.1rem, 4.4vw, 3.3rem); line-height: 1.1; margin-bottom: 16px; }
+    h1 .grad-txt { background: linear-gradient(90deg, #38BDF8, #A78BFA, #34D399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero-copy p { color: #94A3B8; font-size: 1.03rem; line-height: 1.65; margin-bottom: 26px; }
+    .cta-group { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    .mnc-graphic-card {
+      background: rgba(15, 22, 41, 0.82); border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 24px; padding: 20px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .cards-section {
+      max-width: 1100px; margin: 24px auto 72px; padding: 0 24px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px;
+    }
+    .feature-tile {
+      background: rgba(15, 22, 41, 0.8); border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 18px; padding: 22px;
+    }
+    .feature-tile.t-cyan { border-top: 3px solid #06B6D4; }
+    .feature-tile.t-violet { border-top: 3px solid #8B5CF6; }
+    .feature-tile.t-emerald { border-top: 3px solid #10B981; }
+    .feature-tile.t-amber { border-top: 3px solid #F59E0B; }
+    .feature-tile h3 { font-size: 1.05rem; margin-bottom: 8px; }
+    .feature-tile p { color: #94A3B8; font-size: 0.88rem; }
+    footer { text-align: center; padding: 24px; color: #64748B; font-size: 0.84rem; border-top: 1px solid rgba(148,163,184,0.14); }
+  </style>
+</head>
+<body>
+  <canvas id="aiNeuralCanvas"></canvas>
+  <div class="orb o1"></div>
+  <div class="orb o2"></div>
+  <div class="orb o3"></div>
+
+  <nav>
+    <div class="logo">
+      <div class="mark">PS</div>
+      <div>Pocket<span>Shift</span></div>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a href="/student/" class="btn btn-emerald">Student Portal</a>
+      <a href="/shopkeeper/" class="btn btn-mnc">B2B Merchant Console</a>
+    </div>
+  </nav>
+
+  <main>
+    <div class="hero-wrap">
+      <div class="hero-copy">
+        <div class="hero-tag">◆ Enterprise B2B Workforce & Student UPI</div>
+        <h1>Smart Shift Hiring & <span class="grad-txt">Instant UPI Settlement</span></h1>
+        <p>
+          Dedicated Offline & Online vacancies for B2B businesses, multi-applicant screening until approval, and a student Pocket UPI Wallet with QR code payment.
+        </p>
+        <div class="cta-group">
+          <a href="/shopkeeper/" class="btn btn-mnc" style="padding:12px 22px;">B2B Merchant Console →</a>
+          <a href="/student/" class="btn btn-emerald" style="padding:12px 22px;">Student App & QR Pay →</a>
+        </div>
+      </div>
+
+      <div class="mnc-graphic-card">
+        <svg viewBox="0 0 460 280" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#06B6D4" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0.35"/>
+            </linearGradient>
+            <linearGradient id="g2" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#10B981"/>
+              <stop offset="100%" stop-color="#38BDF8"/>
+            </linearGradient>
+          </defs>
+          <rect x="8" y="8" width="444" height="264" rx="18" fill="#0B1120" stroke="rgba(148,163,184,0.2)"/>
+          <rect x="26" y="26" width="265" height="150" rx="14" fill="url(#g1)" stroke="rgba(56,189,248,0.4)"/>
+          <text x="44" y="56" fill="#7DD3FC" font-size="12" font-weight="700" font-family="sans-serif">GLOBAL AI WORKFORCE ROUTER</text>
+          <rect x="44" y="74" width="105" height="34" rx="8" fill="#06B6D4" fill-opacity="0.25" stroke="#06B6D4"/>
+          <text x="56" y="95" fill="#E0F2FE" font-size="12" font-weight="700" font-family="sans-serif">OFFLINE SHIFTS</text>
+          <rect x="162" y="74" width="112" height="34" rx="8" fill="#8B5CF6" fill-opacity="0.25" stroke="#8B5CF6"/>
+          <text x="174" y="95" fill="#EDE9FE" font-size="12" font-weight="700" font-family="sans-serif">ONLINE TASKS</text>
+          <line x1="44" y1="132" x2="268" y2="132" stroke="url(#g2)" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="90" cy="132" r="6" fill="#F59E0B"/>
+          <circle cx="175" cy="132" r="6" fill="#10B981"/>
+          <circle cx="250" cy="132" r="6" fill="#38BDF8"/>
+
+          <rect x="306" y="26" width="128" height="228" rx="14" fill="#111A32" stroke="rgba(16,185,129,0.4)"/>
+          <text x="322" y="54" fill="#6EE7B7" font-size="11" font-weight="700" font-family="sans-serif">POCKET UPI & QR</text>
+          <rect x="326" y="70" width="88" height="88" rx="10" fill="#060913" stroke="#10B981" stroke-width="2"/>
+          <rect x="338" y="82" width="22" height="22" fill="#38BDF8"/>
+          <rect x="380" y="82" width="22" height="22" fill="#10B981"/>
+          <rect x="338" y="124" width="22" height="22" fill="#F59E0B"/>
+          <rect x="380" y="124" width="22" height="22" fill="#8B5CF6"/>
+          <text x="322" y="186" fill="#F8FAFC" font-size="13" font-weight="700" font-family="sans-serif">Instant QR Pay</text>
+          <text x="322" y="206" fill="#94A3B8" font-size="11" font-family="sans-serif">Scan & Settle ₹</text>
+          <rect x="322" y="218" width="96" height="22" rx="6" fill="#10B981" fill-opacity="0.22"/>
+          <text x="332" y="233" fill="#6EE7B7" font-size="10" font-weight="700" font-family="sans-serif">KYC VERIFIED</text>
+
+          <rect x="26" y="190" width="265" height="64" rx="14" fill="#111A32" stroke="rgba(245,158,11,0.35)"/>
+          <text x="44" y="216" fill="#FDE68A" font-size="12" font-weight="700" font-family="sans-serif">MULTI-APPLICANT SCREENING</text>
+          <text x="44" y="236" fill="#94A3B8" font-size="11" font-family="sans-serif">Open until approved • Auto-closes on hire</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="cards-section">
+      <div class="feature-tile t-amber">
+        <h3>🏪 Offline Vacancies (Dated)</h3>
+        <p>Published separately with shift date & hours for on-site merchant work.</p>
+      </div>
+      <div class="feature-tile t-violet">
+        <h3>💻 Online Vacancies (No Date)</h3>
+        <p>Published separately with no single-day date restriction for remote work.</p>
+      </div>
+      <div class="feature-tile t-cyan">
+        <h3>👥 Multi-Student Applications</h3>
+        <p>Multiple students can apply while open; hides only after merchant approval.</p>
+      </div>
+      <div class="feature-tile t-emerald">
+        <h3>📷 Student QR Scanner & UPI</h3>
+        <p>Receive funds, send via UPI, and scan QR codes to pay directly.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer>PocketShift © 2026</footer>
+  <script src="ai_fx.js"></script>
+</body>
+</html>

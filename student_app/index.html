@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="manifest.json" />
+  <title>PocketShift — Student App & QR UPI Wallet</title>
+  <link rel="stylesheet" href="css/student.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <canvas id="aiNeuralCanvas"></canvas>
+  <div class="mnc-orb orb-cyan"></div>
+  <div class="mnc-orb orb-violet"></div>
+  <div class="mnc-orb orb-emerald"></div>
+
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <aside id="navDrawer" class="nav-drawer">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <strong style="font-size:1.05rem;">PocketShift Menu</strong>
+      <button id="closeDrawerBtn" class="btn btn-ghost" style="padding:6px 10px;">✕</button>
+    </div>
+    <a href="/" class="drawer-item">🏠 Home Landing Page</a>
+    <a href="/shopkeeper/" class="drawer-item">🏢 B2B Merchant Console</a>
+    <button type="button" class="drawer-item active" data-view="viewOffline">🏪 Offline Vacancies</button>
+    <button type="button" class="drawer-item" data-view="viewOnline">💻 Online Vacancies</button>
+    <button type="button" class="drawer-item" data-view="viewWallet">💳 Pocket UPI Wallet & QR</button>
+    <button type="button" class="drawer-item" data-view="viewApps">📋 My Applications & OTP</button>
+  </aside>
+
+  <header>
+    <div class="header-left">
+      <button id="hamburgerBtn" class="hamburger-btn" type="button" aria-label="Menu">≡</button>
+      <div class="brand">
+        <div class="brand-badge">PS</div>
+        <a href="/" style="color:#fff; text-decoration:none;">Pocket<span class="accent">Shift</span></a>
+        <span class="role-pill">Student</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <select id="headerLangSelect" aria-label="Language"></select>
+      <button id="openKycBtn" class="btn btn-amber hidden">Mandatory KYC</button>
+      <button id="logoutBtn" class="btn btn-ghost hidden">Logout</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="registerSection" class="panel" style="max-width:640px; margin:20px auto;">
+      <div style="margin-bottom:18px;">
+        <span class="tag tag-emerald">STUDENT ACCOUNT ACCESS</span>
+        <h2 style="font-size:1.55rem; margin-top:8px;">Student Sign Up & Sign In</h2>
+        <p style="color:var(--text-muted); font-size:0.88rem;">Register a new student account or sign in with your existing account / Google account.</p>
+      </div>
+
+      <div style="background:rgba(11,17,32,0.75); border:1px solid var(--border-subtle); border-radius:14px; padding:14px; margin-bottom:18px;">
+        <div id="g_id_onload_slot" style="display:flex; justify-content:center; margin-bottom:8px;"></div>
+        <button id="googleSignInBtn" type="button" class="btn btn-google" style="width:100%;">
+          <span>Google Sign In (Existing Account)</span>
+        </button>
+      </div>
+
+      <div style="display:flex; gap:10px; margin-bottom:18px;">
+        <button id="tabNewStu" class="btn btn-mnc" style="flex:1;" type="button">New Student Registration</button>
+        <button id="tabLoginStu" class="btn btn-ghost" style="flex:1;" type="button">Returning Student Login</button>
+      </div>
+
+      <div id="newStudentForm">
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input id="stuName" type="text" placeholder="Enter your full name" />
+          </div>
+          <div class="form-group">
+            <label>Mobile Number *</label>
+            <input id="stuPhone" type="tel" placeholder="10-digit mobile number" />
+          </div>
+          <div class="form-group">
+            <label>Email ID (for Google Sign-In)</label>
+            <input id="stuEmail" type="email" placeholder="yourname@gmail.com" />
+          </div>
+          <div class="form-group">
+            <label>Study Level / Institution *</label>
+            <select id="stuInstitution">
+              <option value="Plus Two (+2) / VHSE">Plus Two (+2) / VHSE</option>
+              <option value="ITI / Vocational Institute">ITI / Vocational Institute</option>
+              <option value="Polytechnic Diploma">Polytechnic Diploma</option>
+              <option value="Engineering (B.Tech / M.Tech)" selected>Engineering (B.Tech / M.Tech)</option>
+              <option value="Arts & Science / Commerce">Arts & Science / Commerce</option>
+              <option value="Management / BCA / MCA">Management / BCA / MCA</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Skills (Tap chip or type) *</label>
+            <input id="stuSkills" type="text" placeholder="Type skills or tap below..." />
+            <div class="chips" id="stuSkillChips">
+              <span class="tap-chip" data-val="Retail & Billing">Retail & Billing</span>
+              <span class="tap-chip" data-val="Poster & Video Design">Poster & Video</span>
+              <span class="tap-chip" data-val="Data Entry">Data Entry</span>
+              <span class="tap-chip" data-val="Delivery & Support">Delivery</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Town / Location *</label>
+            <input id="stuLocation" type="text" placeholder="Enter your town or city" />
+            <div class="chips" id="stuLocChips">
+              <span class="tap-chip" data-val="Kunnamkulam">Kunnamkulam</span>
+              <span class="tap-chip" data-val="Thrissur">Thrissur</span>
+              <span class="tap-chip" data-val="Guruvayur">Guruvayur</span>
+            </div>
+          </div>
+        </div>
+        <button id="completeRegBtn" class="btn btn-emerald" style="width:100%; padding:13px; margin-top:6px;">
+          Register Student Account →
+        </button>
+      </div>
+
+      <div id="returningStudentForm" class="hidden">
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Registered Student Name *</label>
+            <input id="loginStuName" type="text" placeholder="Exact registered name" />
+          </div>
+          <div class="form-group">
+            <label>Registered Mobile Number *</label>
+            <input id="loginStuPhone" type="tel" placeholder="10-digit mobile number" />
+          </div>
+        </div>
+        <button id="loginStuBtn" class="btn btn-mnc" style="width:100%; padding:13px;">
+          Sign In →
+        </button>
+      </div>
+    </div>
+
+    <div id="dashboardSection" class="hidden">
+      <div class="panel" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding:18px 22px;">
+        <div>
+          <span class="tag tag-emerald">STUDENT ACCOUNT ACTIVE</span>
+          <h3 id="stuHeaderName" style="font-size:1.15rem; margin-top:4px;">Student</h3>
+          <p id="stuHeaderMeta" style="color:var(--text-muted); font-size:0.84rem;"></p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button id="payFeeBtn" class="btn btn-amber">Pay ₹100 Activation</button>
+          <button id="kycTriggerBtn" class="btn btn-sky">Single-ID KYC</button>
+          <button id="quickQrPayBtn" class="btn btn-emerald">📷 Scan QR & Pay</button>
+        </div>
+      </div>
+
+      <div id="viewOffline" class="student-view">
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+            <div>
+              <h3 style="font-size:1.1rem;">Offline Vacancies (On-Site Shifts)</h3>
+              <p style="color:var(--text-muted); font-size:0.84rem;">Multiple students can apply while open. Disappears once a merchant accepts a student.</p>
+            </div>
+            <span class="tag tag-amber">OFFLINE</span>
+          </div>
+          <div class="grid-2" style="margin-bottom:12px;">
+            <input id="searchOffLoc" type="text" placeholder="Search town / location..." />
+            <input id="searchOffRole" type="text" placeholder="Search role / skill..." />
+          </div>
+          <button id="btnSearchOffline" class="btn btn-amber" style="margin-bottom:16px;">Search Offline Vacancies</button>
+          <div id="offlineShiftsList"></div>
+          <div style="margin-top:16px; display:flex; justify-content:flex-end;">
+            <button type="button" class="btn btn-violet" onclick="jumpStudentView('viewOnline')">Next Step → Online Vacancies</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="viewOnline" class="student-view hidden">
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+            <div>
+              <h3 style="font-size:1.1rem;">Online Vacancies (Remote Tasks)</h3>
+              <p style="color:var(--text-muted); font-size:0.84rem;">No single-day date limit. Multiple students can apply until approved.</p>
+            </div>
+            <span class="tag tag-online">ONLINE</span>
+          </div>
+          <div class="grid-2" style="margin-bottom:12px;">
+            <input id="searchOnRole" type="text" placeholder="Search online task..." />
+            <button id="btnSearchOnline" class="btn btn-violet">Search Online Vacancies</button>
+          </div>
+          <div id="onlineShiftsList"></div>
+          <div style="margin-top:16px; display:flex; justify-content:flex-end;">
+            <button type="button" class="btn btn-emerald" onclick="jumpStudentView('viewWallet')">Next Step → Pocket UPI Wallet & QR</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="viewWallet" class="student-view hidden">
+        <div class="wallet-card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:14px;">
+            <div>
+              <span class="tag tag-emerald">POCKET UPI WALLET</span>
+              <div id="walletBalanceDisplay" class="wallet-amount">₹0.00</div>
+              <div id="walletUpiIdDisplay" class="upi-pill">UPI ID: student@pocketshift</div>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button id="openQrScannerBtn" class="btn btn-emerald">📷 Scan QR & Pay</button>
+              <button id="openAddUpiBtn" class="btn btn-amber">+ Receive / Add UPI</button>
+              <button id="openSendUpiBtn" class="btn btn-mnc">Send Money (UPI)</button>
+            </div>
+          </div>
+          <div style="margin-top:18px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.84rem; color:#CBD5E1;">
+              <span id="goalProgressText">Pocket Goal: ₹0 / ₹3,000</span>
+              <button id="editGoalBtn" style="background:none; border:none; color:#67E8F9; font-weight:700; cursor:pointer; text-decoration:underline;">Edit Goal</button>
+            </div>
+            <div class="progress-track"><div id="goalProgressFill" class="progress-fill" style="width:0%;"></div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 style="font-size:1rem; margin-bottom:10px;">Wallet Transactions</h3>
+          <div id="walletTxList"><small style="color:var(--text-muted);">No transactions yet.</small></div>
+          <div style="margin-top:16px; display:flex; justify-content:flex-end;">
+            <button type="button" class="btn btn-mnc" onclick="jumpStudentView('viewApps')">Next Step → My Applications & OTP</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="viewApps" class="student-view hidden">
+        <div class="panel">
+          <h3 style="font-size:1.1rem; margin-bottom:12px;">My Applications & Check-In OTP</h3>
+          <div id="myShiftsList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="googleModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 style="margin-bottom:4px;">Google Sign In (Existing Account)</h3>
+      <p style="color:#FDE68A; font-size:0.8rem; margin-bottom:14px;">Signs into an existing registered student account only.</p>
+      <div class="form-group">
+        <label>Registered Google Email Address *</label>
+        <input id="customGoogleEmail" type="email" placeholder="Enter your registered email" />
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button id="closeGoogleModalBtn" class="btn btn-ghost">Cancel</button>
+        <button id="submitCustomGoogleBtn" class="btn btn-mnc">Sign In with Google</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="qrScannerModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 style="margin-bottom:4px;">📷 Scan QR Code & Pay</h3>
+      <p style="color:var(--text-muted); font-size:0.82rem; margin-bottom:12px;">Scan a QR code with your camera, upload a QR image, or enter UPI details to pay.</p>
+      <div class="qr-box">
+        <video id="qrVideo" playsinline muted></video>
+      </div>
+      <p id="qrStatusText" style="text-align:center; font-size:0.8rem; color:#6EE7B7; margin-bottom:10px;">Ready to scan QR</p>
+      <div class="form-group">
+        <label>Upload QR Image (Optional)</label>
+        <input id="qrFileInput" type="file" accept="image/*" />
+      </div>
+      <div class="form-group">
+        <label>Merchant UPI ID *</label>
+        <input id="qrScannedUpi" type="text" placeholder="merchant@upi" />
+      </div>
+      <div class="form-group">
+        <label>Amount (₹ INR) *</label>
+        <input id="qrScannedAmount" type="number" min="1" placeholder="Enter amount" />
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button id="closeQrModalBtn" class="btn btn-ghost">Close</button>
+        <button id="confirmQrPayBtn" class="btn btn-emerald">Pay from Wallet</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="addUpiModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 style="margin-bottom:6px;">Receive / Add Money via UPI</h3>
+      <div class="form-group">
+        <label>UPI Method</label>
+        <select id="upiAppSelect">
+          <option value="GPay">Google Pay</option>
+          <option value="PhonePe">PhonePe</option>
+          <option value="Paytm">Paytm</option>
+          <option value="BHIM">BHIM UPI</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Amount (₹ INR) *</label>
+        <input id="addUpiAmount" type="number" min="1" placeholder="Enter amount" />
+      </div>
+      <div class="form-group">
+        <label>Sender UPI ID (Optional)</label>
+        <input id="addUpiHandle" type="text" placeholder="sender@upi" />
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button id="closeAddUpiBtn" class="btn btn-ghost">Cancel</button>
+        <button id="confirmAddUpiBtn" class="btn btn-amber">Confirm Credit</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="sendUpiModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 style="margin-bottom:6px;">Send Money via UPI</h3>
+      <div class="form-group">
+        <label>Recipient UPI ID *</label>
+        <input id="sendUpiId" type="text" placeholder="recipient@upi" />
+      </div>
+      <div class="form-group">
+        <label>Amount (₹ INR) *</label>
+        <input id="sendUpiAmount" type="number" min="1" placeholder="Enter amount" />
+      </div>
+      <div class="form-group">
+        <label>Note</label>
+        <input id="sendUpiNote" type="text" placeholder="Payment note" />
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button id="closeSendUpiBtn" class="btn btn-ghost">Cancel</button>
+        <button id="confirmSendUpiBtn" class="btn btn-emerald">Send Now</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="kycModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 style="margin-bottom:4px;">Single-ID KYC</h3>
+      <p style="color:var(--text-muted); font-size:0.82rem; margin-bottom:12px;">Enter ANY ONE ID: Aadhaar, PAN, or Driving License.</p>
+      <div class="form-group">
+        <label>Aadhaar Number (Any 1 of 3)</label>
+        <input id="kycAadhaar" type="text" placeholder="12-digit Aadhaar" />
+      </div>
+      <div class="form-group">
+        <label>PAN Number (Any 1 of 3)</label>
+        <input id="kycPan" type="text" placeholder="ABCDE1234F" />
+      </div>
+      <div class="form-group">
+        <label>Driving License Number (Any 1 of 3)</label>
+        <input id="kycDl" type="text" placeholder="Driving License number" />
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button id="closeKycBtn" class="btn btn-ghost">Close</button>
+        <button id="saveKycBtn" class="btn btn-emerald">Save KYC</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/ai_fx.js"></script>
+  <script src="js/student.js"></script>
+</body>
+</html>

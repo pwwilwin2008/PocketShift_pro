@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="manifest.json" />
+  <title>PocketShift — Merchant Vacancy Console</title>
+  <link rel="stylesheet" href="css/shopkeeper.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <canvas id="aiNeuralCanvas"></canvas>
+  <div class="mnc-orb orb-cyan"></div>
+  <div class="mnc-orb orb-violet"></div>
+  <div class="mnc-orb orb-emerald"></div>
+
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <aside id="navDrawer" class="nav-drawer">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <strong style="font-size:1.05rem;"> Merchant Menu</strong>
+      <button id="closeDrawerBtn" class="btn btn-ghost" style="padding:6px 10px;">✕</button>
+    </div>
+    <a href="/" class="drawer-item">🏠 Home Landing Page</a>
+    <a href="/student/" class="drawer-item">🎓 Student App</a>
+    <button type="button" class="drawer-item active" data-view="viewOfflinePost">🏪 Post Offline Vacancy</button>
+    <button type="button" class="drawer-item" data-view="viewOnlinePost">💻 Post Online Vacancy</button>
+    <button type="button" class="drawer-item" data-view="viewApplicants">👥 Applicants & Screening</button>
+  </aside>
+
+  <header>
+    <div class="header-left">
+      <button id="hamburgerBtn" class="hamburger-btn" type="button" aria-label="Menu">≡</button>
+      <div class="brand">
+        <div class="brand-badge">PS</div>
+        <a href="/" style="color:#fff; text-decoration:none;">Pocket<span class="accent">Shift</span></a>
+        <span class="role-pill"> Merchant</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <select id="headerLangSelect" aria-label="Language"></select>
+      <button id="openKycBtn" class="btn btn-amber hidden">Mandatory KYC</button>
+      <button id="logoutBtn" class="btn btn-ghost hidden">Logout</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="authSection" class="panel" style="max-width:640px; margin:20px auto;">
+      <div style="margin-bottom:18px;">
+        <span class="tag"> BUSINESS PORTAL</span>
+        <h2 style="font-size:1.55rem; margin-top:8px;">Merchant & Business Sign In</h2>
+        <p style="color:var(--text-muted); font-size:0.88rem;">Enter your business details or sign in with your registered Google email.</p>
+      </div>
+
+      <div style="background:rgba(11,17,32,0.75); border:1px solid var(--border-subtle); border-radius:14px; padding:14px; margin-bottom:18px;">
+        <div id="g_id_onload_slot" style="display:flex; justify-content:center; margin-bottom:8px;"></div>
+        <button id="googleMerchantBtn" type="button" class="btn btn-google" style="width:100%;">
+          <span>Google Sign In (Existing Business Account)</span>
+        </button>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Business / Shop Name *</label>
+          <input id="shopBizName" type="text" placeholder="Enter business or shop name" />
+        </div>
+        <div class="form-group">
+          <label>Contact / Owner Name *</label>
+          <input id="shopOwnerName" type="text" placeholder="Enter owner name" />
+        </div>
+        <div class="form-group">
+          <label>Business Phone *</label>
+          <input id="shopPhone" type="tel" placeholder="10-digit phone number" />
+        </div>
+        <div class="form-group">
+          <label>Business Email (Optional)</label>
+          <input id="shopEmail" type="email" placeholder="business@domain.com" />
+        </div>
+        <div class="form-group">
+          <label>Town / Location</label>
+          <input id="shopLocation" type="text" placeholder="Enter town or location" />
+        </div>
+      </div>
+
+      <button id="merchantLoginBtn" class="btn btn-mnc" style="width:100%; padding:13px; margin-top:6px;">
+        Enter Login To Dashboard →
+      </button>
+    </div>
+
+    <div id="dashboardSection" class="hidden">
+      <div class="panel" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding:18px 22px;">
+        <div>
+          <span class="tag tag-emerald"> WORKSPACE ACTIVE</span>
+          <h3 id="shopWelcome" style="font-size:1.18rem; margin-top:4px;">Business</h3>
+          <p id="shopMeta" style="color:var(--text-muted); font-size:0.84rem;"></p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-amber" onclick="switchMerchantView('viewOfflinePost')">+ Offline Vacancy</button>
+          <button type="button" class="btn btn-violet" onclick="switchMerchantView('viewOnlinePost')">+ Online Vacancy</button>
+          <button type="button" class="btn btn-sky" onclick="switchMerchantView('viewApplicants')">Applicants</button>
+        </div>
+      </div>
+
+      <div id="viewOfflinePost" class="merchant-view">
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+            <div>
+              <h3 style="font-size:1.12rem;">Publish Offline Job Vacancy (On-Site)</h3>
+              <p style="color:var(--text-muted); font-size:0.84rem;">Tap a chip or type freely. Multiple students can apply until you approve one.</p>
+            </div>
+            <span class="tag tag-amber">OFFLINE VACANCY</span>
+          </div>
+
+          <div class="form-group">
+            <label>Tap Role Preset (or type title below)</label>
+            <div class="chips" id="offRoleChips">
+              <span class="tap-chip" data-val="Retail Store & Billing Staff">Retail & Billing</span>
+              <span class="tap-chip" data-val="Electrician & Wiring Helper">Electrician Helper</span>
+              <span class="tap-chip" data-val="Event & Catering Crew">Catering Crew</span>
+              <span class="tap-chip" data-val="Local Delivery & Pickup">Delivery & Pickup</span>
+              <span class="tap-chip" data-val="Home Tuition Teacher">Home Tuition Teacher</span>
+              <span class="tap-chip" data-val="Cafe / Baker">Cafe / Baker</span>
+              <span class="tap-chip" data-val="Gym / Fitness Trainer">Gym Trainer</span>
+              <span class="tap-chip" data-val="Mobiale shop Helper">Mobile Shop Helper</span>
+              <span class="tap-chip" data-val="Catering / Food Stall Helper">Food Stall Helper</span>
+              <span class="tap-chip" data-val="Supermarket / Grocery Staff">Grocery Staff</span>
+              <span class="tap-chip" data-val="telecaller / Customer Support">Telecaller</span>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="form-group">
+              <label>Offline Job Title *</label>
+              <input id="offTitle" type="text" placeholder="Tap chip or type offline job..." />
+            </div>
+            <div class="form-group">
+              <label>Pay (₹ INR) *</label>
+              <input id="offPay" type="number" min="1" placeholder="e.g. 500" />
+              <div class="chips" id="offPayChips">
+                <span class="tap-chip" data-val="350">₹350</span>
+                <span class="tap-chip" data-val="500">₹500</span>
+                <span class="tap-chip" data-val="750">₹750</span>
+                <span class="tap-chip" data-val="1000">₹1000</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Shift Location *</label>
+              <input id="offLocation" type="text" placeholder="Town or site address" />
+              <div class="chips" id="offLocChips">
+                <span class="tap-chip" data-val="Kunnamkulam">Kunnamkulam</span>
+                <span class="tap-chip" data-val="Thrissur">Thrissur</span>
+                <span class="tap-chip" data-val="Guruvayur">Guruvayur</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Shift Date *</label>
+              <input id="offDate" type="date" />
+            </div>
+            <div class="form-group">
+              <label>Shift Timing</label>
+              <input id="offTime" type="text" placeholder="e.g. 9:00 AM - 5:00 PM" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Work Details</label>
+            <textarea id="offDesc" rows="2" placeholder="Describe on-site work requirements..."></textarea>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer;">
+              <input id="offSos" type="checkbox" style="width:auto;" />
+              <span style="color:#FDA4AF; font-weight:700; font-size:0.86rem;">Urgent Replacement</span>
+            </label>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-ghost" onclick="switchMerchantView('viewOnlinePost')">Next Step → Online Vacancy</button>
+              <button id="publishOfflineBtn" class="btn btn-amber" style="padding:11px 22px;">Publish Offline Vacancy</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="viewOnlinePost" class="merchant-view hidden">
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+            <div>
+              <h3 style="font-size:1.12rem;">Publish Online Job Vacancy (Remote)</h3>
+              <p style="color:var(--text-muted); font-size:0.84rem;">Online tasks have no single-day date limit. Multiple students can apply until approved.</p>
+            </div>
+            <span class="tag tag-online">ONLINE VACANCY</span>
+          </div>
+
+          <div class="form-group">
+            <label>Tap Online Role Preset (or type title below)</label>
+            <div class="chips" id="onRoleChips">
+              <span class="tap-chip" data-val="Poster & Graphic Design">Poster Design</span>
+              <span class="tap-chip" data-val="Short Video & Reel Editing">Video / Reel Editing</span>
+              <span class="tap-chip" data-val="Data Entry & Spreadsheet Work">Data Entry</span>
+              <span class="tap-chip" data-val="Online Research & Listing">Online Listing</span>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Online Job Title *</label>
+              <input id="onTitle" type="text" placeholder="Tap chip or type online job..." />
+            </div>
+            <div class="form-group">
+              <label>Pay (₹ INR) *</label>
+              <input id="onPay" type="number" min="1" placeholder="e.g. 600" />
+              <div class="chips" id="onPayChips">
+                <span class="tap-chip" data-val="400">₹400</span>
+                <span class="tap-chip" data-val="600">₹600</span>
+                <span class="tap-chip" data-val="900">₹900</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Delivery / Work Notes</label>
+            <input id="onTime" type="text" placeholder="e.g. Flexible remote delivery" />
+          </div>
+
+          <div class="form-group">
+            <label>Online Task Description</label>
+            <textarea id="onDesc" rows="2" placeholder="Describe deliverables and remote submission instructions..."></textarea>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <button type="button" class="btn btn-ghost" onclick="switchMerchantView('viewApplicants')">Jump to Applicants →</button>
+            <button id="publishOnlineBtn" class="btn btn-violet" style="padding:11px 22px;">Publish Online Vacancy</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="viewApplicants" class="merchant-view hidden">
+        <div class="panel">
+          <h3 style="font-size:1.12rem; margin-bottom:6px;">Posted Vacancies & Student Applicants</h3>
+          <p style="color:var(--text-muted); font-size:0.84rem; margin-bottom:14px;">
+            Multiple students can apply to a vacancy while open. Approving one student closes the vacancy to new student applicants.
+          </p>
+          <div id="myPostedShifts"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="googleModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 style="margin-bottom:4px;">Google Sign In (Existing Business)</h3>
+      <p style="color:#FDE68A; font-size:0.8rem; margin-bottom:12px;">Existing registered accounts only.</p>
+      <div class="form-group">
+        <label>Registered Google Email *</label>
+        <input id="gMerchEmail" type="email" placeholder="Enter registered email" />
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button id="closeGoogleModalBtn" class="btn btn-ghost">Cancel</button>
+        <button id="submitMerchantGoogleBtn" class="btn btn-mnc">Sign In with Google</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="kycModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 style="margin-bottom:4px;">Single-ID KYC</h3>
+      <p style="color:var(--text-muted); font-size:0.82rem; margin-bottom:12px;">Enter ANY ONE ID: Aadhaar, PAN, or Driving License.</p>
+      <div class="form-group">
+        <label>Aadhaar Number (Any 1 of 3)</label>
+        <input id="kycAadhaar" type="text" placeholder="12-digit Aadhaar" />
+      </div>
+      <div class="form-group">
+        <label>PAN Number (Any 1 of 3)</label>
+        <input id="kycPan" type="text" placeholder="ABCDE1234F" />
+      </div>
+      <div class="form-group">
+        <label>Driving License Number (Any 1 of 3)</label>
+        <input id="kycDl" type="text" placeholder="Driving License number" />
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button id="closeKycBtn" class="btn btn-ghost">Close</button>
+        <button id="saveKycBtn" class="btn btn-emerald">Save KYC</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/ai_fx.js"></script>
+  <script src="js/shopkeeper.js"></script>
+</body>
+</html>
